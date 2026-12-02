@@ -66,9 +66,13 @@ void main() {
   File('example_1_5_0.docx').writeAsBytesSync(docx);
   stdout.writeln('Wrote example_1_5_0.docx (${docx.length} bytes)');
 
-  // Headers, footers and images are DOCX-only; the PDF keeps the text,
-  // per-run sizes and cell padding.
-  final pdf = PdfGenerator().generate(doc);
+  // Since 1.6.0 the PDF can carry the header, footer, page numbers and
+  // images too. Each switch is opt-in so older PDF output stays the same.
+  final pdf = PdfGenerator(
+    renderHeadersAndFooters: true,
+    renderImages: true,
+    renderLinks: true,
+  ).generate(doc);
   File('example_1_5_0.pdf').writeAsBytesSync(pdf);
   stdout.writeln('Wrote example_1_5_0.pdf (${pdf.length} bytes)');
 }

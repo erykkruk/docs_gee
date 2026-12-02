@@ -22,7 +22,7 @@
 - [x] **Headers and Footers (DOCX)** - shipped in 1.5.0 as `DocxHeaderFooter` on `DocxDocument.header` / `.footer`.
 - [x] **Page Numbers (DOCX)** - shipped in 1.5.0 as `DocxRun.pageNumber()` / `DocxRun.pageCount()` and `DocxHeaderFooter.pageNumber()`.
 - [ ] **Footnotes/Endnotes (DOCX)** - Proper footnote support with automatic numbering and references
-- [ ] **PDF Hyperlinks** - Add clickable external links in PDF output
+- [x] **PDF Hyperlinks** - shipped in 1.6.0 behind `PdfGenerator(renderLinks: true)`, together with PDF images and headers/footers.
 
 ---
 
