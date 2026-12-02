@@ -95,6 +95,9 @@ PdfGenerator({
 |-----------|------|---------|-------------|
 | `fontName` | `String` | `'Helvetica'` | Base font (Helvetica, Times-Roman, Courier) |
 | `fontSize` | `double` | `12.0` | Font size in points |
+| `renderHeadersAndFooters` | `bool` | `false` | Draw `Document.header` / `footer` in the margins and resolve page number fields (since 1.6.0) |
+| `renderImages` | `bool` | `false` | Embed `DocxImage` blocks: JPEG as-is, PNG with transparency (since 1.6.0) |
+| `renderLinks` | `bool` | `false` | Make `hyperlink` and `bookmarkRef` runs clickable, styled like the DOCX output (since 1.6.0) |
 
 #### Character Support
 

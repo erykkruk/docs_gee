@@ -41,14 +41,14 @@ Full hosted documentation is available at [codigee.com/open-source/docs-gee](htt
 | Per-cell border control | ✅ | ✅ |
 | Configurable cell padding | ✅ | ✅ |
 | Font size per run | ✅ | ✅ |
-| Images (PNG / JPEG) | ✅ | - |
-| Headers & footers | ✅ | - |
-| Page numbers (`PAGE` / `NUMPAGES` fields) | ✅ | - |
+| Images (PNG / JPEG) | ✅ | ✅** |
+| Headers & footers | ✅ | ✅** |
+| Page numbers (`PAGE` / `NUMPAGES` fields) | ✅ | ✅** |
 | Right-to-left text (Arabic, Hebrew, Persian) | ✅ | - |
 | Page breaks | ✅ | ✅ |
 | Line breaks (soft return) | ✅ | - |
-| Hyperlinks (external URLs) | ✅ | - |
-| Internal links (bookmarks) | ✅ | - |
+| Hyperlinks (external URLs) | ✅ | ✅** |
+| Internal links (bookmarks) | ✅ | ✅** |
 | Table of Contents | ✅ | - |
 | Document metadata | ✅ | ✅ |
 | Custom fonts | ✅ | ✅ |
@@ -58,11 +58,13 @@ Full hosted documentation is available at [codigee.com/open-source/docs-gee](htt
 
 *PDF supports Ó/ó natively; other Polish characters (ą, ę, ć, etc.) fall back to ASCII equivalents due to font encoding limitations.
 
+**Opt-in on `PdfGenerator` (since 1.6.0), off by default so existing PDFs do not change. See [PDF: headers, footers, images and links](#pdf-headers-footers-images-and-links).
+
 ## Installation
 
 ```yaml
 dependencies:
-  docs_gee: ^1.5.1
+  docs_gee: ^1.6.0
 ```
 
 ```bash
@@ -206,7 +208,7 @@ TableCell(
 );
 ```
 
-### Images (DOCX only)
+### Images
 
 The intrinsic size is read from the PNG or JPEG header, so a picture needs no
 explicit dimensions:
@@ -229,7 +231,7 @@ doc.addImage(DocxImage(
 Anything that is not PNG or JPEG, or whose header is truncated, throws
 `DocxImageException` rather than producing a document Word cannot open.
 
-### Headers, Footers and Page Numbers (DOCX only)
+### Headers, Footers and Page Numbers
 
 ```dart
 final doc = DocxDocument(
@@ -258,9 +260,43 @@ DocxHeaderFooter(paragraphs: [
 ]);
 ```
 
-External hyperlinks inside a header or footer render as plain text: those
-parts resolve relationship ids against their own relationship file, which this
-library does not emit.
+External hyperlinks inside a header or footer render as plain text in DOCX:
+those parts resolve relationship ids against their own relationship file,
+which this library does not emit.
+
+Images and headers/footers are written to PDF too when you opt in, see the
+next section.
+
+### PDF: headers, footers, images and links
+
+`PdfGenerator` can render the DOCX-first features from the same document
+model. Each switch is off by default, so PDFs from earlier versions keep
+their exact look:
+
+```dart
+final pdf = PdfGenerator(
+  renderHeadersAndFooters: true, // header/footer in the margins, "Page 2 of 5"
+  renderImages: true,            // JPEG and PNG blocks, transparency kept
+  renderLinks: true,             // clickable URLs and bookmark jumps
+).generate(doc);
+```
+
+- **`renderHeadersAndFooters`** draws `DocxDocument.header` at the top and
+  `footer` at the bottom of every page, half an inch from the edge (or half
+  the margin when the margin is smaller). `DocxRun.pageNumber()` and
+  `DocxRun.pageCount()` become the real numbers, in the body as well. The
+  body layout is not moved, so keep headers and footers short enough to fit
+  in the margin.
+- **`renderImages`** embeds `DocxImage` blocks at 96 DPI, scaled down to fit
+  the content area. JPEG (gray, RGB, CMYK) is stored as-is; PNG (gray, RGB,
+  palette, with or without alpha, 1 to 16 bits) is embedded with its
+  transparency as a soft mask. Interlaced PNGs and 12-bit JPEGs are skipped,
+  as are images that fail to decode, instead of failing the whole document.
+- **`renderLinks`** turns runs with `hyperlink` into URI link annotations and
+  runs with `bookmarkRef` into jumps to the paragraph with that
+  `bookmarkName`. Links are blue and underlined unless the run sets its own
+  colour or underline, matching the DOCX output. A link to a bookmark that
+  does not exist stays plain text.
 
 ### Right-to-Left Text (DOCX only)
 

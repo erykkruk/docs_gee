@@ -37,14 +37,16 @@ class DocxDocument {
 
   /// Content repeated at the top of every page, if any.
   ///
-  /// DOCX only: the PDF generator ignores headers and footers.
+  /// The PDF generator draws it only when created with
+  /// `PdfGenerator(renderHeadersAndFooters: true)`; by default it is ignored.
   final DocxHeaderFooter? header;
 
   /// Content repeated at the bottom of every page, if any.
   ///
   /// Use [DocxHeaderFooter.pageNumber] for a page-number footer.
   ///
-  /// DOCX only: the PDF generator ignores headers and footers.
+  /// The PDF generator draws it only when created with
+  /// `PdfGenerator(renderHeadersAndFooters: true)`; by default it is ignored.
   final DocxHeaderFooter? footer;
 
   /// Whether the document defines a header or a footer with content.
@@ -85,7 +87,8 @@ class DocxDocument {
   /// The image becomes its own block, rendered in the order it was added
   /// relative to paragraphs and tables.
   ///
-  /// DOCX only: the PDF generator skips images.
+  /// The PDF generator embeds images only when created with
+  /// `PdfGenerator(renderImages: true)`; by default it skips them.
   void addImage(DocxImage image) {
     _content.add(image);
   }
