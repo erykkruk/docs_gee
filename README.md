@@ -55,7 +55,7 @@ Full hosted documentation is available at [codigee.com/open-source/docs-gee](htt
 
 ```yaml
 dependencies:
-  docs_gee: ^1.5.1
+  docs_gee: ^1.6.0
 ```
 
 ```bash

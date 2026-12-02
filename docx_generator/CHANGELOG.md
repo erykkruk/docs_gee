@@ -5,6 +5,30 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.6.0] - 2026-12-02
+
+### Added
+- **PDF headers, footers and page numbers.** `PdfGenerator(renderHeadersAndFooters: true)`
+  draws `DocxDocument.header` and `.footer` in the page margins and resolves
+  `DocxRun.pageNumber()` / `DocxRun.pageCount()`, so
+  `DocxHeaderFooter.pageNumber(showTotal: true)` reads `Page 2 of 5` in PDF
+  as it does in Word.
+- **PDF images.** `PdfGenerator(renderImages: true)` embeds `DocxImage`
+  blocks: JPEG (gray, RGB, CMYK) is passed through untouched, PNG (gray, RGB,
+  palette, gray+alpha, RGBA, 1 to 16 bits) keeps its transparency as a soft
+  mask. Images are scaled down to the content area, honour their alignment,
+  move to the next page when they do not fit, and are stored once when the
+  same bytes appear twice. Interlaced PNG, 12-bit JPEG and undecodable data
+  are skipped, as before, instead of failing the document.
+- **PDF hyperlinks and internal links.** `PdfGenerator(renderLinks: true)`
+  turns `DocxRun.hyperlink` runs into clickable URI annotations and
+  `DocxRun.bookmarkRef` runs into jumps to the bookmarked paragraph, in body
+  text and table cells, styled blue and underlined like the DOCX output.
+
+### Unchanged
+- All three switches default to `false`: PDFs generated without them are
+  identical to 1.5.1 output.
+
 ## [1.5.1] - 2026-10-15
 
 ### Fixed
